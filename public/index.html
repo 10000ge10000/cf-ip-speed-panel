@@ -3,183 +3,475 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cloudflare 优选 IP 公开众测面板</title>
-  <meta name="description" content="面向 OpenWrt 的 Cloudflare 优选 IP 公开众测、自动测速、可信聚合和省份运营商 DNS 优选平台。">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M37 7 18 35h15l-4 22 19-30H33z' fill='white'/%3E%3C/svg%3E">
-  <link rel="preload" href="/vendor/remixicon.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/vendor/remixicon-subset.css">
-  <link rel="stylesheet" href="/style.css">
+  <title>Cloudflare IP 优选助手 · 项目归档与终止维护公告</title>
+  <meta name="description" content="Cloudflare IP 优选助手因平台政策变动、网络环境变化及不可抗力因素已正式停止维护并归档。">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card-bg: rgba(255, 255, 255, 0.82);
+      --card-border: rgba(226, 232, 240, 0.85);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --text-sub: #94a3b8;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: rgba(245, 158, 11, 0.3);
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --blue-border: rgba(37, 99, 235, 0.2);
+      --slate-dark: #0f172a;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-full: 9999px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── 背景纹理与光晕 ── */
+    .bg-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-size: 40px 40px;
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.6) 1px, transparent 1px);
+      mask-image: radial-gradient(ellipse at 50% 10%, rgba(0,0,0,0.7) 0%, transparent 80%);
+    }
+    .glow-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.45;
+    }
+    .glow-1 { width: 500px; height: 500px; background: #e0e7ff; top: -150px; left: calc(50% - 350px); }
+    .glow-2 { width: 450px; height: 450px; background: #fef3c7; top: 50px; right: calc(50% - 320px); opacity: 0.35; }
+
+    /* ── 布局与容器 ── */
+    .container {
+      width: min(1080px, calc(100% - 36px));
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── 顶部导航 ── */
+    header {
+      padding: 24px 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0f172a 0%, #334155 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+    }
+    .brand-text p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      border: 1px solid var(--card-border);
+      text-decoration: none;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: all 0.2s ease;
+    }
+    .btn-github:hover {
+      border-color: #cbd5e1;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ── Hero 核心通告区 ── */
+    .hero-section {
+      text-align: center;
+      padding: 56px 0 40px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: var(--radius-full);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #92400e;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.08);
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .hero-title {
+      font-size: clamp(30px, 4.8vw, 46px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--text-main);
+      margin-bottom: 18px;
+    }
+    .hero-desc {
+      font-size: clamp(15px, 2vw, 17px);
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+    .hero-desc strong {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* ── 主体卡片网格 ── */
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .info-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .info-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);
+      border-color: #cbd5e1;
+    }
+    .card-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 18px;
+    }
+    .icon-policy { background: #fef2f2; color: #dc2626; }
+    .icon-network { background: #fffbeb; color: #d97706; }
+    .icon-complete { background: #ecfdf5; color: #059669; }
+
+    .info-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+    .info-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ── 源码迁移与归档提示栏 ── */
+    .archive-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 32px 36px;
+      margin-bottom: 40px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .archive-content h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .archive-content p {
+      font-size: 14px;
+      color: #94a3b8;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+    .archive-content code {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #38bdf8;
+      font-size: 13px;
+    }
+    .btn-archive {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+    .btn-archive:hover {
+      background: #f1f5f9;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    /* ── 致谢栏 ── */
+    .thanks-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .thanks-card h4 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+    .thanks-card p {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* ── 页脚 ── */
+    footer {
+      margin-top: auto;
+      border-top: 1px solid var(--card-border);
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      padding: 32px 0 36px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      list-style: none;
+    }
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .footer-links a:hover {
+      color: var(--blue);
+    }
+
+    /* ── 响应式适配 ── */
+    @media (max-width: 860px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .archive-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .btn-archive {
+        width: 100%;
+        justify-content: center;
+      }
+      .footer-content {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+    }
+  </style>
 </head>
 <body>
 
-<!-- Hero -->
-<section class="hero">
-  <div class="hero-grid"></div>
-  <div class="hero-content wrap">
+  <!-- 背景粒子与网格 -->
+  <div class="bg-canvas">
+    <div class="bg-grid"></div>
+    <div class="glow-blob glow-1"></div>
+    <div class="glow-blob glow-2"></div>
+  </div>
+
+  <div class="container">
+    <!-- 顶部导航 -->
     <header>
-      <a href="/" class="brand">
-        <div class="brand-icon"><i class="ri-flashlight-fill" aria-hidden="true"></i></div>
-        <div>
-          <h1>Cloudflare 优选 IP 公开众测面板</h1>
-          <p class="sub">OpenWrt 客户端自动测速、检测直连状态、上传结果；面板按省份和运营商聚合最佳 IP。</p>
+      <a href="https://github.com/10000ge10000/cf-ip-speed-panel" class="brand">
+        <div class="brand-icon">
+          <i class="ri-flashlight-line"></i>
+        </div>
+        <div class="brand-text">
+          <h1>Cloudflare IP 优选助手</h1>
+          <p>公开众测 & 边缘 DNS 调优平台</p>
         </div>
       </a>
-      <div class="actions">
-        <a href="https://github.com/10000ge10000/cf-ip-speed-panel" target="_blank" rel="noopener" class="btn" data-repo-link><i class="ri-github-fill" aria-hidden="true"></i> GitHub</a>
-        <button type="button" class="btn primary" id="refreshBtn"><i class="ri-refresh-line" aria-hidden="true"></i> 刷新数据</button>
+      <div class="header-actions">
+        <a href="https://github.com/10000ge10000/cf-ip-speed-panel/tree/archive" target="_blank" class="btn-github">
+          <i class="ri-git-branch-line"></i> archive 分支
+        </a>
+        <a href="https://github.com/10000ge10000/cf-ip-speed-panel" target="_blank" class="btn-github">
+          <i class="ri-github-fill"></i> GitHub
+        </a>
       </div>
     </header>
 
-    <div class="hero-title">
-      <div class="live-tag"><span class="live-dot"></span> 自动聚合运行中 · 每 30 分钟同步</div>
-      <h2>全国各省 Cloudflare 优选 IP<br>实时众测聚合看板</h2>
-      <p>每条推荐都来自 <strong>OpenWrt 真实直连测速</strong>，疑似代理数据不参与 DNS 优选。</p>
-    </div>
-
-    <section class="stats" id="stats" aria-label="总览统计"></section>
-  </div>
-</section>
-
-<main class="main-body wrap">
-  <div id="notice" class="notice" role="status" aria-live="polite"><i class="ri-checkbox-circle-fill" aria-hidden="true"></i><span id="noticeMsg"></span></div>
-
-  <!-- 筛选 -->
-  <div class="filter-panel">
-    <div class="f-row f-between">
-      <div class="f-row" style="gap:8px">
-        <span class="f-label" id="carrierLabel">运营商</span>
-        <div class="chip-group" id="carrierChips" role="group" aria-labelledby="carrierLabel">
-          <button type="button" class="chip active" data-carrier="" aria-pressed="true">全部</button>
-          <button type="button" class="chip" data-carrier="ct" aria-pressed="false">中国电信</button>
-          <button type="button" class="chip" data-carrier="cm" aria-pressed="false">中国移动</button>
-          <button type="button" class="chip" data-carrier="cu" aria-pressed="false">中国联通</button>
+    <!-- 主通告区 -->
+    <main>
+      <section class="hero-section">
+        <div class="status-pill">
+          <span class="status-dot"></span>
+          项目已终止维护 · 封存归档
         </div>
-      </div>
-      <div class="search-box">
-        <i class="ri-search-line" aria-hidden="true"></i>
-        <label class="sr-only" for="searchInput">搜索省份、域名或 IP</label>
-        <input type="search" id="searchInput" placeholder="搜索省份、域名、IP...">
-      </div>
-    </div>
-    <hr class="f-divider">
-    <div class="f-row f-between">
-      <div class="f-row" style="gap:8px">
-        <span class="f-label" id="ipVersionLabel">类型</span>
-        <div class="chip-group" id="ipVersionChips" role="group" aria-labelledby="ipVersionLabel">
-          <button type="button" class="chip active" data-ip-version="" aria-pressed="true">全部</button>
-          <button type="button" class="chip" data-ip-version="v4" aria-pressed="false">IPv4</button>
-          <button type="button" class="chip" data-ip-version="v6" aria-pressed="false">IPv6</button>
+        <h2 class="hero-title">感谢相遇，项目已正式归档</h2>
+        <p class="hero-desc">
+          受 <strong>Cloudflare 官方服务条款（ToS 2.2.1）</strong>更新限制及外部不可抗力网络环境影响，本项目已停止公共测速数据上报、DNS 自动优选同步及在线看板服务。
+        </p>
+      </section>
+
+      <!-- 核心原因卡片网格 -->
+      <section class="main-grid">
+        <div class="info-card">
+          <div class="card-icon-wrap icon-policy">
+            <i class="ri-file-shield-2-line"></i>
+          </div>
+          <h3>服务条款合规约束</h3>
+          <p>Cloudflare 最新的服务协议明确禁止将流量导向非官方分配 IP 及代理用途。为防范域名与账号封禁等合规风险，停止主动运营。</p>
         </div>
-        <label class="f-label" style="margin-left:8px" for="sortSelect">排序</label>
-        <div class="sel-wrap">
-          <select id="sortSelect">
-            <option value="province">省份排序</option>
-            <option value="speed">按速度降序</option>
-            <option value="latency">按延迟升序</option>
-          </select>
+
+        <div class="info-card">
+          <div class="card-icon-wrap icon-network">
+            <i class="ri-signal-tower-line"></i>
+          </div>
+          <h3>网络环境与不可抗力</h3>
+          <p>国内主干网与运营商对 Anycast 优选节点的 QoS 限速与阻断加剧，节点存活周期与连通可用性不可控，常态维护成本极高。</p>
         </div>
-      </div>
-      <span class="f-meta" id="resultCount"></span>
-    </div>
-    <hr class="f-divider">
-    <div class="f-row">
-      <span class="f-label" id="provinceLabel">省份</span>
-      <div class="chip-group" id="provinceChips" role="group" aria-labelledby="provinceLabel">
-        <button type="button" class="chip active" data-province="" aria-pressed="true">全部</button>
-      </div>
-    </div>
-    <span class="f-meta" id="updatedAt">等待加载</span>
+
+        <div class="info-card">
+          <div class="card-icon-wrap icon-complete">
+            <i class="ri-flag-2-line"></i>
+          </div>
+          <h3>技术使命圆满达成</h3>
+          <p>已完整验证并沉淀了从 OpenWrt 客户端分布式直连测速、防代理污染判定，到 Cloudflare 边缘 DNS 自动化写回的全链路架构。</p>
+        </div>
+      </section>
+
+      <!-- 源码与归档分支入口 -->
+      <section class="archive-banner">
+        <div class="archive-content">
+          <h3><i class="ri-archive-line"></i> 完整历史代码已封存</h3>
+          <p>包含 OpenWrt LuCI 客户端源码、Workers 服务端核心、D1 数据库与自动化测速程序已全部迁移至 <code>archive</code> 分支，供技术学习与研究。</p>
+        </div>
+        <a href="https://github.com/10000ge10000/cf-ip-speed-panel/tree/archive" target="_blank" class="btn-archive">
+          <i class="ri-github-line"></i> 查看 archive 归档源码
+        </a>
+      </section>
+
+      <!-- 致谢 -->
+      <section class="thanks-card">
+        <h4>致谢各位贡献者</h4>
+        <p>衷心感谢所有曾经部署 OpenWrt 插件、贡献日常测速数据以及参与项目测试的极客伙伴！感谢大家在开源技术探索之路上的同行与支持。</p>
+      </section>
+    </main>
   </div>
 
-  <!-- 节点列表 -->
-  <div class="toolbar">
-    <h2><i class="ri-sparkling-2-fill" aria-hidden="true"></i> 各省优选 IP 列表</h2>
-  </div>
-  <section id="aggregates" class="grid" aria-live="polite" aria-busy="true"></section>
-
-  <!-- 安装 -->
-  <section class="setup-panel" id="install">
-    <h2><i class="ri-terminal-box-fill" aria-hidden="true"></i> OpenWrt 客户端部署</h2>
-    <p class="setup-desc">在路由器 SSH 终端运行以下命令，一键安装 CloudflareSpeedTest 与 LuCI 管理插件。</p>
-    <div class="codeblk">
-      <button type="button" class="cbtn" id="copyInstallBtn"><i class="ri-file-copy-line" aria-hidden="true"></i> 复制</button>
-      <pre id="installCommand">sh -c "$(wget -O- https://raw.githubusercontent.com/10000ge10000/cf-ip-speed-panel/main/scripts/install-openwrt.sh)"</pre>
-    </div>
-    <div class="info-grid">
-      <div class="info-block">
-        <h3><i class="ri-information-line" style="color:var(--blue)" aria-hidden="true"></i> 这是什么</h3>
-        <p>公开众测 Cloudflare 优选 IP。每条推荐都来自 OpenWrt 客户端的真实直连测速。</p>
+  <!-- 页脚 -->
+  <footer>
+    <div class="container footer-content">
+      <div>
+        © 2026 Cloudflare IP 优选助手 · <a href="https://github.com/10000ge10000/cf-ip-speed-panel/blob/archive/LICENSE" target="_blank" style="color:inherit;text-decoration:underline;">MIT License</a>
       </div>
-      <div class="info-block">
-        <h3><i class="ri-shield-check-line" style="color:var(--green)" aria-hidden="true"></i> 防代理污染</h3>
-        <p>测速前自动暂停 Passwall / OpenClash 等代理服务，完成后自动恢复，保证数据真实。</p>
-      </div>
-      <div class="info-block">
-        <h3><i class="ri-route-line" style="color:var(--purple)" aria-hidden="true"></i> IPv6 智能校准</h3>
-        <p>结合同设备 IPv4 出口信息，自动修正 IPv6 省份与运营商归属识别精度。</p>
-      </div>
-      <div class="info-block">
-        <h3><i class="ri-time-line" style="color:#d97706" aria-hidden="true"></i> 闲时定时测速</h3>
-        <p>支持 cron 定时任务，建议凌晨 3~5 点运行，对正常上网零干扰。</p>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- 页脚 -->
-<footer class="footer">
-  <div class="ft-bar"></div>
-  <div class="ft-grid"></div>
-  <div class="ft-main">
-    <div class="ft-brand">
-      <a href="/" class="ft-brand-logo">
-        <div class="ft-brand-icon"><i class="ri-flashlight-fill" aria-hidden="true"></i></div>
-        <span class="ft-brand-name">Cloudflare IP 优选助手</span>
-      </a>
-      <p class="ft-brand-desc">面向 OpenWrt 的 Cloudflare 优选 IP 公开众测平台。每条推荐都来自真实直连测速，疑似代理数据不参与 DNS 优选。</p>
-      <div class="ft-pills">
-        <span class="ft-pill"><i class="ri-cloud-line" aria-hidden="true"></i> Workers</span>
-        <span class="ft-pill"><i class="ri-database-2-line" aria-hidden="true"></i> D1</span>
-        <span class="ft-pill"><i class="ri-hard-drive-2-line" aria-hidden="true"></i> KV</span>
-        <span class="ft-pill"><i class="ri-cpu-line" aria-hidden="true"></i> OpenWrt</span>
-      </div>
-    </div>
-    <div class="ft-col">
-      <h4>快捷域名</h4>
-      <!-- Filled from the live aggregates, so a self-hosted fork never advertises the
-           upstream's hostnames. -->
-      <ul class="ft-links" id="quickDomains">
-        <li><span class="ft-static"><i class="ri-links-line" aria-hidden="true"></i> 加载中…</span></li>
+      <ul class="footer-links">
+        <li><a href="https://blog.910501.xyz/" target="_blank"><i class="ri-article-line"></i> 博客</a></li>
+        <li><a href="https://space.bilibili.com/59438380" target="_blank"><i class="ri-bilibili-line"></i> 哔哩哔哩</a></li>
+        <li><a href="https://www.youtube.com/channel/UCqgvZnCN9-9pZcL4SWxmnDw" target="_blank"><i class="ri-youtube-line"></i> YouTube</a></li>
+        <li><a href="https://github.com/10000ge10000" target="_blank"><i class="ri-user-line"></i> 一万AI分享</a></li>
       </ul>
     </div>
-    <div class="ft-col">
-      <h4>开发者</h4>
-      <ul class="ft-links">
-        <li><a href="/api/public/latest" target="_blank" rel="noopener"><i class="ri-code-s-slash-line" aria-hidden="true"></i> 公开 API</a></li>
-        <li><a href="https://github.com/10000ge10000/cf-ip-speed-panel" target="_blank" rel="noopener" data-repo-link><i class="ri-github-line" aria-hidden="true"></i> 源码仓库</a></li>
-        <li><a href="https://github.com/10000ge10000/cf-ip-speed-panel/releases" target="_blank" rel="noopener" data-repo-link="/releases"><i class="ri-download-2-line" aria-hidden="true"></i> 插件下载</a></li>
-        <li><a href="/" ><i class="ri-earth-line" aria-hidden="true"></i> 项目主页</a></li>
-      </ul>
-    </div>
-    <div class="ft-col">
-      <h4>安全合规</h4>
-      <ul class="ft-links">
-        <li><span class="ft-static"><i class="ri-shield-user-line" aria-hidden="true"></i> 代理出口自动过滤</span></li>
-        <li><span class="ft-static"><i class="ri-lock-line" aria-hidden="true"></i> Token SHA-256 哈希</span></li>
-        <li><span class="ft-static"><i class="ri-timer-line" aria-hidden="true"></i> 30 分钟定时聚合</span></li>
-        <li><span class="ft-static"><i class="ri-heart-pulse-line" aria-hidden="true"></i> 系统正常运行</span></li>
-      </ul>
-    </div>
-  </div>
-  <div class="ft-bottom">
-    <div>© 2026 Cloudflare IP 优选助手 · <a href="https://github.com/10000ge10000/cf-ip-speed-panel/blob/main/LICENSE" target="_blank" rel="noopener" data-repo-link="/blob/main/LICENSE">MIT License</a></div>
-    <div class="ft-blinks">
-      <a href="/">项目主页</a>
-      <a href="https://github.com/10000ge10000/cf-ip-speed-panel" target="_blank" rel="noopener" data-repo-link>GitHub</a>
-    </div>
-  </div>
-</footer>
+  </footer>
 
-<script src="/app.js"></script>
 </body>
 </html>

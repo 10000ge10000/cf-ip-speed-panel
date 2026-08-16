@@ -1,122 +1,50 @@
-<h1 align="center">
-  <img src="assets/logo.svg" alt="Cloudflare IP 优选助手 Logo" width="84" align="center">
-  Cloudflare IP 优选助手
-</h1>
+# Cloudflare IP 优选助手 (已归档 / Archived)
 
-<p align="center">
-  面向 OpenWrt 的 Cloudflare 优选 IP 公开众测、自动测速、可信聚合和省份运营商 DNS 优选平台。
-</p>
+[![Blog](https://img.shields.io/badge/Blog-910501.xyz-orange)](https://blog.910501.xyz/)
+[![Bilibili](https://img.shields.io/badge/B%E7%AB%99-59438380-00a1d6?logo=bilibili)](https://space.bilibili.com/59438380)
+[![YouTube](https://img.shields.io/badge/YouTube-10000%20AI%20Share-ff0000?logo=youtube&logoColor=white)](https://www.youtube.com/channel/UCqgvZnCN9-9pZcL4SWxmnDw)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-<p align="center">
-  <a href="https://cf.6610000.xyz">项目页面</a> ·
-  <a href="https://github.com/10000ge10000/cf-ip-speed-panel/releases/tag/v0.1.6">插件下载</a> ·
-  <a href="https://github.com/10000ge10000/cf-ip-speed-panel">GitHub</a>
-</p>
+> [!IMPORTANT]
+> **项目终止维护与归档公告 (Project Sunset & Archive Notice)**
+> 
+> 本项目因平台政策变动、网络环境变化及不可抗力因素，现已**正式停止维护并封存归档**。
+> 公开众测节点数据上报、DNS 自动优选同步及在线面板服务均已停用。
 
 ---
 
-这是一个公开众测版 Cloudflare 优选 IP 项目。
+## 为什么停止维护？
 
-OpenWrt 用户安装 LuCI 插件后，填写昵称并设置测速时间。插件会自动运行 `cfst`，上传测速结果。服务端会按省份和运营商聚合可信数据，并生成类似下面的域名：
+### 1. 平台服务条款合规约束（Cloudflare ToS 限制）
+Cloudflare 在最新的服务条款（*Self-Serve Subscription Agreement* 第 2.2.1 节）中，已明确将“直接或间接将代理域名流量发送至未分配 IP 地址”（即自定义优选 IP）以及“利用边缘网络提供代理/VPN 服务”列入限制与违规行为。继续运营自动化优选面板存在引发账号封禁、域名被列入黑名单及证书撤销的合规风险。
 
-```text
-sx.cu.6610000.xyz
-sh.ct.6610000.xyz
-gd.cm.6610000.xyz
-```
+### 2. 外部网络环境与不可抗力因素
+近年来国内运营商与主干网对 Cloudflare Anycast 节点及各类优选 IP 段的干扰、QoS 限速及阻断策略持续升级，优选节点的存活周期与连通稳定性大幅下降，常态化维护成本极高且用户体验不可逆退化。
 
-项目页面：[https://cf.6610000.xyz](https://cf.6610000.xyz)
+### 3. 历史使命已圆满达成
+「Cloudflare IP 优选助手」作为面向 OpenWrt 的分布式众测探索项目，已完整实现了 **“路由器自动直连测速 → 排除代理污染 → 智能识别省份/运营商 → 服务端可信聚合 → Cloudflare 边缘 DNS 自动化写回”** 的全链路技术方案验证。
 
-## 功能
+---
 
-- OpenWrt / LuCI 插件自动测速并上传结果。
-- 疑似代理出口的数据会保留贡献记录，但不参与 DNS 优选。
-- 按省份和运营商聚合最佳 IP。
-- 自动更新 `省份缩写.运营商.6610000.xyz` DNS。
-- Web 页面展示 IP、速度、延迟、贡献者和最后同步时间。
+## 历史源码与分支说明
 
-## OpenWrt 安装
+为保留技术实践资料供开发者学习与交流，**本项目全部完整代码已迁移并封存在 `archive` 分支中**：
 
-推荐一键安装：
+* 📦 **完整历史代码库**：[查看 `archive` 归档分支](https://github.com/10000ge10000/cf-ip-speed-panel/tree/archive)
+  * `openwrt-packages/`：OpenWrt 客户端与 LuCI 控制面板源码
+  * `src/`：Cloudflare Workers 服务端、D1 数据库操作与 DNS 调度逻辑
+  * `scripts/`：客户端一键安装、环境检测与维护脚本
+  * `migrations/`：D1 数据库结构与迁移文件
 
-```sh
-sh -c "$(wget -O- https://raw.githubusercontent.com/10000ge10000/cf-ip-speed-panel/main/scripts/install-openwrt.sh)"
-```
+---
 
-一键安装脚本会同时安装 `cfst` 测速程序。如果你是手动下载 IPK/APK 安装，请先确保系统里能执行 `cfst`。
+## 致谢
 
-如果系统没有 `wget`，可以使用：
+衷心感谢所有曾经部署 OpenWrt 插件、贡献日常测速数据以及参与项目测试的极客伙伴！感谢大家在开源技术探索之路上的同行与支持。
 
-```sh
-sh -c "$(curl -fsSL https://raw.githubusercontent.com/10000ge10000/cf-ip-speed-panel/main/scripts/install-openwrt.sh)"
-```
+---
 
-也可以到 Release 手动下载对应版本的两个包：
-
-[https://github.com/10000ge10000/cf-ip-speed-panel/releases/tag/v0.1.6](https://github.com/10000ge10000/cf-ip-speed-panel/releases/tag/v0.1.6)
-
-必须安装这两个包：
-
-```text
-cf-ip-speed-client
-luci-app-cf-ip-speed-client
-```
-
-安装后进入 LuCI：
-
-```text
-服务 -> Cloudflare IP 优选助手
-```
-
-填写昵称，选择测速方式，然后启用即可。建议每天定时测速选择凌晨 3 点到 5 点，减少对正常上网的影响。
-
-## 版本说明
-
-- `.ipk`：适用于 OpenWrt 23 / 24 以及仍使用 `opkg` 的系统。
-- `.apk`：适用于已经使用 `apk` 包管理器的新版本 OpenWrt / snapshot。
-- 两个包都是 `PKGARCH:=all`（与架构无关），Release 文件名里的架构只是构建标签。
-  安装脚本只在选择 `cfst` 二进制时才真正区分架构。
-
-## 安全说明
-
-- 插件不会保存 Cloudflare Token。
-- OpenWrt 本机会保存 `device_id/device_token`，用于识别设备。
-- 服务端只保存设备 token 的哈希，不保存明文 token。
-- 疑似代理、云服务器出口、境外出口数据不会参与自动 DNS 优选。
-- 归属地以 Cloudflare 观测到的数据为准，客户端上报只能降低信任，不能推翻服务端判定。
-- 上传的 IP 必须落在 Cloudflare 公布的地址段内，写入 DNS 前会再校验一次。
-- 一条 DNS 记录需要来自至少两个**独立网络**的佐证才会生效；未达标的结果在面板显示为「候选」。
-
-详见 [SECURITY.md](SECURITY.md)。
-
-## 自己部署一套
-
-面板、聚合与 DNS 优选都跑在 Cloudflare Workers 上，可以部署你自己的实例：
-**[docs/deploy.md](docs/deploy.md)**。
-
-需要一个你自己控制并托管在 Cloudflare 的域名。
-
-## 文档
-
-| 文档 | 内容 |
-|---|---|
-| [docs/deploy.md](docs/deploy.md) | 自部署完整步骤与运维 |
-| [docs/api.md](docs/api.md) | 全部接口与数据结构 |
-| [docs/architecture.md](docs/architecture.md) | 数据流、信任模型、互证规则 |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | 开发环境、测试、发布流程 |
-| [SECURITY.md](SECURITY.md) | 威胁模型与漏洞报告 |
-| [CHANGELOG.md](CHANGELOG.md) | 变更记录 |
-
-## 开发
-
-```bash
-npm ci && npm run d1:migrate:local && npm run dev
-```
-
-```bash
-npm run check && npm run lint && npm test
-```
-
-## License
-
-[MIT](LICENSE)
+### 更多内容与交流
+- 个人博客：[910501.xyz](https://blog.910501.xyz/)
+- 哔哩哔哩：[一万AI分享](https://space.bilibili.com/59438380)
+- YouTube：[10000 AI Share](https://www.youtube.com/channel/UCqgvZnCN9-9pZcL4SWxmnDw)
